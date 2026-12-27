@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="manifest" href="./manifest.json">
+    <title>DiffEq Mastery — BSc Differential Equations</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- MathJax for crisp LaTeX rendering -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .tab-active {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+        }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glass {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        mjx-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding: 0.25rem 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/85 dark:bg-slate-900/85 glass border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-30 shadow-sm transition-colors duration-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-indigo-500/20">
+                        dy
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight tracking-tight">DiffEq Mastery</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">BSc Higher Mathematics Study Suite</p>
+                    </div>
+                </div>
+                <button onclick="toggleDarkMode()" class="sm:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Toggle Dark Mode">
+                    <span class="dark:hidden">🌙</span>
+                    <span class="hidden dark:inline">☀️</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <nav class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex-1 sm:flex-none overflow-x-auto">
+                    <button onclick="switchTab('notes')" id="tab-notes" class="tab-btn tab-active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">Notes</button>
+                    <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap">Practice</button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap">Quiz</button>
+                    <button onclick="switchTab('books')" id="tab-books" class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap">Books</button>
+                    <button onclick="switchTab('formulas')" id="tab-formulas" class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap">Formulas</button>
+                    <button onclick="switchTab('visualizer')" id="tab-visualizer" class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap">Visualizer</button>
+                    <button onclick="switchTab('tutor')" id="tab-tutor" class="tab-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-indigo-600 dark:text-indigo-400 transition-all whitespace-nowrap">AI Tutor</button>
+                </nav>
+                <button onclick="toggleScratchpad()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="Personal Study Scratchpad">📝</button>
+                <button onclick="toggleDarkMode()" class="hidden sm:flex p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Toggle Dark Mode">
+                    <span class="dark:hidden">🌙</span>
+                    <span class="hidden dark:inline">☀️</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg"></div>
+
+        <!-- SECTION 1: STUDY NOTES -->
+        <section id="view-notes" class="view-section fade-in space-y-6">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/15">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-indigo-50 text-xs font-medium">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> BSc Differential Equations
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Master ODEs & Laplace Transforms</h2>
+                        <p class="text-sm text-indigo-100/90">Structured theory, step-by-step worked examples, curated textbooks, and active recall quizzes in one place.</p>
+                        <div class="flex flex-wrap gap-3 pt-2 text-xs font-medium">
+                            <div class="px-3 py-1.5 rounded-xl bg-white/10">6 Core Modules</div>
+                            <div id="hero-solved-stat" class="px-3 py-1.5 rounded-xl bg-white/10">0 / 5 Solved</div>
+                            <div id="hero-quiz-stat" class="px-3 py-1.5 rounded-xl bg-white/10">Quiz: 0 / 4</div>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 flex flex-col items-center min-w-[200px]">
+                        <div class="text-[11px] uppercase tracking-wider font-semibold text-indigo-100 mb-1">Focus Timer</div>
+                        <div id="timer-display" class="text-3xl font-bold tracking-wider tabular-nums mb-3">25:00</div>
+                        <div class="flex items-center gap-2 w-full">
+                            <button onclick="toggleTimer()" id="timer-btn" class="flex-1 px-3 py-1.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-bold">Start</button>
+                            <button onclick="resetTimer()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5">
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-3">1. Fundamental Definitions</h3>
+                    <ul class="space-y-2.5 text-sm sm:text-base text-slate-700 dark:text-slate-300 list-disc pl-5">
+                        <li><strong>ODE:</strong> Equation involving derivatives of $y$ with respect to a single independent variable $x$.</li>
+                        <li><strong>Order & Degree:</strong> Highest derivative order, and its power after clearing radicals/fractions.</li>
+                        <li><strong>Linear ODE:</strong> $$a_n(x)y^{(n)} + \dots + a_1(x)y' + a_0(x)y = g(x)$$</li>
+                    </ul>
+                </article>
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-4">2. First-Order ODEs</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4"><strong>Separable:</strong> $\int \frac{dy}{g(y)} = \int f(x)\,dx + C$</div>
+                        <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4"><strong>Exact:</strong> $M\,dx + N\,dy = 0$ with $M_y = N_x$</div>
+                        <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4"><strong>Linear:</strong> $y' + P(x)y = Q(x)$, $\mu(x) = e^{\int P(x)\,dx}$</div>
+                        <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4"><strong>Bernoulli:</strong> $y' + P(x)y = Q(x)y^n$, let $v = y^{1-n}$</div>
+                    </div>
+                </article>
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-3">3. Higher-Order Linear ODEs</h3>
+                    <p class="text-sm text-slate-700 dark:text-slate-300">Solve $ar^2 + br + c = 0$ for $y_c(x)$: Real distinct ($c_1e^{r_1x}+c_2e^{r_2x}$), repeated ($(c_1+c_2x)e^{rx}$), complex ($e^{\alpha x}(c_1\cos\beta x + c_2\sin\beta x)$).</p>
+                </article>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-2">4. Cauchy-Euler Equations</h3>
+                        <p class="text-sm">$ax^2y'' + bxy' + cy = g(x) \implies am(m-1) + bm + c = 0$.</p>
+                    </article>
+                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-2">5. Laplace Transforms</h3>
+                        <p class="text-sm">$\mathcal{L}\{f(t)\} = \int_0^\infty e^{-st}f(t)\,dt$</p>
+                    </article>
+                </div>
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-2">6. Partial Differential Equations (PDEs)</h3>
+                    <p class="text-sm text-slate-700 dark:text-slate-300">Lagrange: $Pp + Qq = R \implies \frac{dx}{P} = \frac{dy}{Q} = \frac{dz}{R}$. Classic PDEs: Heat ($u_t = c^2 u_{xx}$), Wave ($u_{tt} = c^2 u_{xx}$), Laplace ($u_{xx} + u_{yy} = 0$).</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 2: PRACTICE -->
+        <section id="view-practice" class="view-section hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Practice Problems</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Attempt each problem first, then reveal the step-by-step solution.</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-3 self-start">
+                    <div class="text-xs font-medium text-slate-500">Progress</div>
+                    <div class="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="practice-progress-bar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+                    </div>
+                    <div id="practice-progress-text" class="text-xs font-bold">0/5</div>
+                </div>
+            </div>
+            <div id="problems-container" class="space-y-4"></div>
+        </section>
+
+        <!-- SECTION 3: QUIZ & FLASHCARDS -->
+        <section id="view-quiz" class="view-section hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Quick Concept Quiz</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Test your BSc Differential Equations intuition.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score-badge" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-sm font-semibold">Score: 0 / 4</span>
+                    <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-medium">Reset</button>
+                </div>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+
+            <div class="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">Rapid Flashcards</h3>
+                    <span class="text-xs font-medium text-indigo-600 dark:text-indigo-400" id="flashcard-counter">1 / 6</span>
+                </div>
+                <div onclick="flipFlashcard()" id="flashcard" class="cursor-pointer min-h-[150px] rounded-2xl bg-gradient-to-br from-white to-indigo-50/60 dark:from-slate-900 dark:to-indigo-950/40 border border-slate-200 dark:border-slate-700 p-6 flex flex-col items-center justify-center text-center">
+                    <span id="flashcard-side-label" class="text-[11px] uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400 mb-2">Front • Question</span>
+                    <div id="flashcard-content" class="text-base sm:text-lg font-medium"></div>
+                </div>
+                <div class="flex justify-center gap-3">
+                    <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">← Prev</button>
+                    <button onclick="flipFlashcard()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Flip</button>
+                    <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Next →</button>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <h4 class="text-xs font-bold uppercase text-slate-500">Create Custom Flashcard</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="text" id="new-fc-front" placeholder="Front (Question / LaTeX)..." class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <input type="text" id="new-fc-back" placeholder="Back (Answer / LaTeX)..." class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    </div>
+                    <button onclick="addCustomFlashcard()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Add to Deck</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: BOOKS -->
+        <section id="view-books" class="view-section hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Recommended Textbooks</h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Curated BSc-level Differential Equations books.</p>
+                </div>
+                <input type="text" id="book-search" oninput="filterBooks()" placeholder="Search books or authors..." class="w-full sm:w-64 px-4 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            </div>
+            <div id="books-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- SECTION 5: FORMULAS -->
+        <section id="view-formulas" class="view-section hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Quick Formula Sheet</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Click Copy to grab any LaTeX expression.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div><div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">Integrating Factor</div><div class="text-sm">$\mu(x) = e^{\int P(x)\,dx}$</div></div>
+                    <button onclick="copyFormula('\\mu(x) = e^{\\int P(x)\\,dx}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Copy</button>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div><div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">Laplace of $e^{at}$</div><div class="text-sm">$\mathcal{L}\{e^{at}\} = \frac{1}{s - a}$</div></div>
+                    <button onclick="copyFormula('\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s - a}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Copy</button>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div><div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">Laplace of $\sin(kt)$</div><div class="text-sm">$\mathcal{L}\{\sin(kt)\} = \frac{k}{s^2 + k^2}$</div></div>
+                    <button onclick="copyFormula('\\mathcal{L}\\{\\sin(kt)\\} = \\frac{k}{s^2 + k^2}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Copy</button>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div><div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">Laplace of $\cos(kt)$</div><div class="text-sm">$\mathcal{L}\{\cos(kt)\} = \frac{s}{s^2 + k^2}$</div></div>
+                    <button onclick="copyFormula('\\mathcal{L}\\{\\cos(kt)\\} = \\frac{s}{s^2 + k^2}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Copy</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: VISUALIZER -->
+        <section id="view-visualizer" class="view-section hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Slope Field, Euler & RK4 Visualizer</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Compare Euler's Method and Runge-Kutta 4 (RK4) on classic ODEs.</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <select id="ode-select" onchange="drawSlopeField()" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <option value="x_minus_y">y' = x - y</option>
+                        <option value="logistic">y' = y(1 - y)</option>
+                        <option value="circle">y' = -x / y</option>
+                        <option value="sin_x">y' = cos(x)</option>
+                    </select>
+                    <label class="text-xs">Initial $x_0$: <span id="val-x0">0</span><input type="range" id="slider-x0" min="-4" max="4" step="0.5" value="0" oninput="updateVisualizerParams()" class="w-full accent-indigo-600"></label>
+                    <label class="text-xs">Initial $y_0$: <span id="val-y0">1</span><input type="range" id="slider-y0" min="-4" max="4" step="0.5" value="1" oninput="updateVisualizerParams()" class="w-full accent-indigo-600"></label>
+                    <label class="text-xs">Step $h$: <span id="val-h">0.2</span><input type="range" id="slider-h" min="0.05" max="0.8" step="0.05" value="0.2" oninput="updateVisualizerParams()" class="w-full accent-indigo-600"></label>
+                </div>
+                <div class="w-full h-[360px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+                    <canvas id="slope-canvas" class="w-full h-full block"></canvas>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div class="flex items-center gap-4">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-emerald-500 inline-block"></span> Euler</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-rose-500 inline-block"></span> RK4</span>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" id="toggle-rk4" checked onchange="drawSlopeField()"> Show RK4</label>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                <h3 class="text-lg font-bold">Characteristic Equation Solver ($ay'' + by' + cy = 0$)</h3>
+                <div class="grid grid-cols-3 gap-3 max-w-md">
+                    <input type="number" id="char-a" value="1" placeholder="a" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <input type="number" id="char-b" value="-4" placeholder="b" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <input type="number" id="char-c" value="4" placeholder="c" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                </div>
+                <button onclick="solveCharacteristic()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Compute Roots & $y_c(x)$</button>
+                <div id="char-result" class="hidden p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-900/20 text-sm space-y-1"></div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: AI TUTOR -->
+        <section id="view-tutor" class="view-section hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">AI Differential Equations Tutor</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Type a problem or upload a photo for a step-by-step solution.</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+                <label for="tutor-image-input" class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium cursor-pointer">
+                    <span>📷 Upload or take a photo of your problem (optional)</span>
+                    <input type="file" id="tutor-image-input" accept="image/*" class="hidden" onchange="handleTutorImageSelect(event)">
+                </label>
+                <div id="tutor-image-preview-wrap" class="hidden relative inline-block">
+                    <img id="tutor-image-preview" src="" alt="Problem preview" class="max-h-48 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="clearTutorImage()" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold">×</button>
+                </div>
+                <textarea id="tutor-input" rows="3" placeholder="e.g., Solve dy/dx + 2y = e^(-x) with y(0) = 1..." class="w-full px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700"></textarea>
+                <div class="flex items-center justify-between gap-3">
+                    <span id="tutor-status" class="text-xs text-slate-500"></span>
+                    <button onclick="askTutor()" id="tutor-submit-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-semibold">Solve Step-by-Step</button>
+                </div>
+            </div>
+            <div id="tutor-output-container" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-indigo-200 dark:border-indigo-800/60 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                    <h3 class="text-sm font-bold text-indigo-700 dark:text-indigo-400">Step-by-Step Solution</h3>
+                    <button onclick="copyTutorAnswer()" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Copy</button>
+                </div>
+                <div id="tutor-answer" class="text-sm whitespace-pre-wrap leading-relaxed"></div>
+            </div>
+            <div id="tutor-history-wrap" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold">Recent Solved Questions</h3>
+                    <button onclick="clearTutorHistory()" class="text-xs text-rose-500">Clear</button>
+                </div>
+                <div id="tutor-history-list" class="space-y-2"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scratchpad Drawer -->
+    <div id="scratchpad-drawer" class="fixed inset-y-0 right-0 w-full max-w-sm bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <h3 class="text-sm font-bold">📝 Study Scratchpad</h3>
+            <button onclick="toggleScratchpad()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">×</button>
+        </div>
+        <div class="p-4 flex-1 flex flex-col gap-2">
+            <textarea id="scratchpad-textarea" oninput="saveScratchpad()" placeholder="Write your study notes here..." class="flex-1 w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 resize-none"></textarea>
+        </div>
+    </div>
+
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 mt-8 text-center text-xs text-slate-500">
+        BSc Higher Mathematics • DiffEq Mastery Study Suite
+    </footer>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        const completedProblems = new Set();
+        const practiceProblems = [
+            { id: 1, category: "Exact ODE", question: "Solve $(2xy + y^2)\\,dx + (x^2 + 2xy)\\,dy = 0$.", solution: ["$M_y = 2x+2y = N_x$ (Exact).", "$\\psi = x^2y + xy^2 + h(y)$.", "<strong>Answer:</strong> $x^2y + xy^2 = C$"] },
+            { id: 2, category: "Bernoulli ODE", question: "Solve $x\\frac{dy}{dx} + y = x^2 y^2$.", solution: ["Divide by $xy^2$ and let $v = y^{-1}$.", "Solve $v' - \\frac{1}{x}v = -x$ with $\\mu = 1/x$.", "<strong>Answer:</strong> $\\frac{1}{y} = Cx - x^2$"] },
+            { id: 3, category: "2nd-Order Non-Homogeneous", question: "Solve $y'' - 4y' + 4y = (x+1)e^{2x}$.", solution: ["$r = 2$ (repeated), so $y_c = (c_1 + c_2x)e^{2x}$.", "Try $y_p = (Ax^3+Bx^2)e^{2x} \\implies A=1/6, B=1/2$.", "<strong>Answer:</strong> $y = (c_1+c_2x)e^{2x} + (\\frac{1}{6}x^3 + \\frac{1}{2}x^2)e^{2x}$"] },
+            { id: 4, category: "Variation of Parameters", question: "Solve $y'' + y = \\sec(x)$.", solution: ["$y_1 = \\cos x, y_2 = \\sin x, W = 1$.", "$u_1 = \\ln|\\cos x|, u_2 = x$.", "<strong>Answer:</strong> $y = c_1\\cos x + c_2\\sin x + \\cos x\\ln|\\cos x| + x\\sin x$"] },
+            { id: 5, category: "Laplace Transform", question: "Solve $y'' + 4y = \\sin(2t)$, $y(0)=0, y'(0)=0$.", solution: ["$Y(s) = \\frac{2}{(s^2+4)^2}$.", "Invert using standard pair with $k=2$.", "<strong>Answer:</strong> $y(t) = \\frac{1}{8}(\\sin(2t) - 2t\\cos(2t))$"] }
+        ];
+
+        function renderProblems() {
+            const c = document.getElementById('problems-container');
+            if (!c) return;
+            c.innerHTML = practiceProblems.map(p => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">${p.category}</span>
+                        <label class="inline-flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" onchange="toggleComplete(${p.id})"> Mark Solved</label>
+                    </div>
+                    <p class="text-base font-medium mb-3">${p.question}</p>
+                    <button onclick="toggleSolution(${p.id})" id="btn-sol-${p.id}" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800"><span>Show Solution</span></button>
+                    <div id="sol-${p.id}" class="hidden mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm space-y-2">${p.solution.map((s,i)=>`<div><strong>${i+1}.</strong> ${s}</div>`).join('')}</div>
+                </div>`).join('');
+        }
+
+        function toggleComplete(id) {
+            completedProblems.has(id) ? completedProblems.delete(id) : completedProblems.add(id);
+            const pct = Math.round((completedProblems.size / practiceProblems.length) * 100);
+            document.getElementById('practice-progress-bar').style.width = `${pct}%`;
+            document.getElementById('practice-progress-text').textContent = `${completedProblems.size}/${practiceProblems.length}`;
+            document.getElementById('hero-solved-stat').textContent = `${completedProblems.size} / ${practiceProblems.length} Solved`;
+        }
+
+        function toggleSolution(id) {
+            const sol = document.getElementById(`sol-${id}`);
+            const hidden = sol.classList.contains('hidden');
+            sol.classList.toggle('hidden');
+            document.getElementById(`btn-sol-${id}`).querySelector('span').textContent = hidden ? 'Hide Solution' : 'Show Solution';
+            if (hidden && window.MathJax?.typesetPromise) MathJax.typesetPromise([sol]);
+        }
+
+        const quizQuestions = [
+            { id: 1, question: "Order and degree of $(y'')^3 + (y')^4 + y = 0$?", options: ["Order 2, Degree 3", "Order 3, Degree 2", "Order 2, Degree 4", "Order 1, Degree 4"], answer: 0, explanation: "Highest derivative is $y''$ (order 2), raised to power 3 (degree 3)." },
+            { id: 2, question: "Substitution for Bernoulli $y' + Py = Qy^3$?", options: ["$v = y^2$", "$v = y^{-2}$", "$v = y^{-3}$", "$v = \\ln y$"], answer: 1, explanation: "$v = y^{1-3} = y^{-2}$." },
+            { id: 3, question: "Repeated real root $r = 3$ gives $y_c(x) =$?", options: ["$c_1e^{3x}+c_2e^{-3x}$", "$(c_1+c_2x)e^{3x}$", "$c_1e^{3x}$", "$e^{3x}\\cos x$"], answer: 1, explanation: "Multiply by $x$ for the second independent solution." },
+            { id: 4, question: "$\\mathcal{L}\\{\\sin(3t)\\} =$?", options: ["$\\frac{s}{s^2+9}$", "$\\frac{3}{s^2+9}$", "$\\frac{3}{s^2-9}$", "$\\frac{1}{s-3}$"], answer: 1, explanation: "$\\frac{k}{s^2+k^2}$ with $k=3$." }
+        ];
+        let quizScore = 0; const answeredQuiz = new Set();
+
+        function renderQuiz() {
+            const c = document.getElementById('quiz-container');
+            if (!c) return;
+            c.innerHTML = quizQuestions.map((q,i)=>`
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+                    <div class="text-xs font-semibold text-indigo-600 mb-2">Question ${i+1}</div>
+                    <p class="font-medium mb-3">${q.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((o,oi)=>`<button onclick="answerQuiz(${q.id},${oi})" id="q-${q.id}-opt-${oi}" class="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm">${o}</button>`).join('')}</div>
+                    <div id="q-${q.id}-feedback" class="hidden mt-3 p-3 rounded-xl text-sm"></div>
+                </div>`).join('');
+            if (window.MathJax?.typesetPromise) MathJax.typesetPromise([c]);
+        }
+
+        function answerQuiz(qId, optIdx) {
+            if (answeredQuiz.has(qId)) return;
+            answeredQuiz.add(qId);
+            const q = quizQuestions.find(x=>x.id===qId);
+            const fb = document.getElementById(`q-${qId}-feedback`);
+            const chosen = document.getElementById(`q-${qId}-opt-${optIdx}`);
+            const correct = document.getElementById(`q-${qId}-opt-${q.answer}`);
+            if (optIdx === q.answer) {
+                quizScore++;
+                chosen.classList.add('border-emerald-500','bg-emerald-50','dark:bg-emerald-900/30');
+                fb.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
+            } else {
+                chosen.classList.add('border-rose-500','bg-rose-50','dark:bg-rose-900/30');
+                correct.classList.add('border-emerald-500','bg-emerald-50','dark:bg-emerald-900/30');
+                fb.innerHTML = `<strong>Incorrect.</strong> ${q.explanation}`;
+            }
+            fb.classList.remove('hidden');
+            document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore} / ${quizQuestions.length}`;
+            document.getElementById('hero-quiz-stat').textContent = `Quiz: ${quizScore} / ${quizQuestions.length}`;
+            if (window.MathJax?.typesetPromise) MathJax.typesetPromise([fb]);
+        }
+
+        function resetQuiz() {
+            quizScore = 0; answeredQuiz.clear();
+            document.getElementById('quiz-score-badge').textContent = `Score: 0 / ${quizQuestions.length}`;
+            document.getElementById('hero-quiz-stat').textContent = `Quiz: 0 / ${quizQuestions.length}`;
+            renderQuiz();
+        }
+
+        const booksList = [
+            { title: "Elementary Differential Equations", author: "Boyce & DiPrima", level: "Intermediate", color: "bg-indigo-600", description: "The gold standard undergraduate ODE textbook." },
+            { title: "A First Course in Differential Equations", author: "Dennis G. Zill", level: "Beginner–Int", color: "bg-emerald-600", description: "Clear explanations with abundant practice problems." },
+            { title: "Differential Equations with Applications", author: "George F. Simmons", level: "Honors / BSc", color: "bg-violet-600", description: "Rigorous derivations and rich historical notes." },
+            { title: "Ordinary Differential Equations", author: "Tenenbaum & Pollard", level: "Self-Study", color: "bg-amber-600", description: "Comprehensive Dover classic with detailed examples." },
+            { title: "Schaum's Outline of Differential Equations", author: "Bronson & Costa", level: "Exam Prep", color: "bg-rose-600", description: "Hundreds of fully solved exam-style problems." },
+            { title: "Ordinary and Partial Differential Equations", author: "M. D. Raisinghania", level: "BSc Core", color: "bg-sky-600", description: "Popular BSc textbook covering both ODEs and PDEs." }
+        ];
+        const bookmarkedBooks = new Set(JSON.parse(localStorage.getItem('de_bookmarked_books') || '[]'));
+
+        function toggleBookmark(title) {
+            bookmarkedBooks.has(title) ? bookmarkedBooks.delete(title) : bookmarkedBooks.add(title);
+            localStorage.setItem('de_bookmarked_books', JSON.stringify([...bookmarkedBooks]));
+            filterBooks();
+        }
+
+        function renderBooks(items = booksList) {
+            const c = document.getElementById('books-container');
+            if (!c) return;
+            c.innerHTML = items.map(b => {
+                const saved = bookmarkedBooks.has(b.title);
+                return `<article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex gap-4">
+                    <div class="w-12 shrink-0 rounded-xl ${b.color} text-white flex items-center justify-center font-bold">📘</div>
+                    <div class="flex-1">
+                        <div class="flex justify-between gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">${b.level}</span>
+                            <button onclick="toggleBookmark('${b.title.replace(/'/g,"\\'")}')" class="text-xs font-semibold ${saved?'text-amber-500':'text-slate-400'}">${saved?'★ Saved':'☆ Save'}</button>
+                        </div>
+                        <h3 class="font-bold text-sm">${b.title}</h3>
+                        <p class="text-xs text-slate-500 mb-1">${b.author}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">${b.description}</p>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function filterBooks() {
+            const q = (document.getElementById('book-search')?.value || '').toLowerCase();
+            renderBooks(booksList.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)));
+        }
+
+        const defaultFlashcards = [
+            { front: "Condition for $M\\,dx + N\\,dy = 0$ to be Exact?", back: "$M_y = N_x$" },
+            { front: "Integrating Factor for $y' + P(x)y = Q(x)$?", back: "$\\mu(x) = e^{\\int P(x)\\,dx}$" },
+            { front: "Wronskian $W(y_1, y_2)$?", back: "$y_1 y_2' - y_2 y_1'$" },
+            { front: "Cauchy-Euler auxiliary equation?", back: "$am(m-1) + bm + c = 0$" },
+            { front: "$\\mathcal{L}\\{y'(t)\\}$?", back: "$sY(s) - y(0)$" },
+            { front: "$\\mathcal{L}\\{e^{at}\\}$?", back: "$\\frac{1}{s-a}$" }
+        ];
+        const customFlashcards = JSON.parse(localStorage.getItem('de_custom_flashcards') || '[]');
+        const flashcards = [...defaultFlashcards, ...customFlashcards];
+        let fcIndex = 0, fcFlipped = false;
+
+        function renderFlashcard() {
+            const card = flashcards[fcIndex];
+            document.getElementById('flashcard-counter').textContent = `${fcIndex+1} / ${flashcards.length}`;
+            document.getElementById('flashcard-side-label').textContent = fcFlipped ? 'Back • Answer' : 'Front • Question';
+            document.getElementById('flashcard-content').innerHTML = fcFlipped ? card.back : card.front;
+            if (window.MathJax?.typesetPromise) MathJax.typesetPromise([document.getElementById('flashcard')]);
+        }
+        function flipFlashcard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+        function nextFlashcard() { fcIndex = (fcIndex + 1) % flashcards.length; fcFlipped = false; renderFlashcard(); }
+        function prevFlashcard() { fcIndex = (fcIndex - 1 + flashcards.length) % flashcards.length; fcFlipped = false; renderFlashcard(); }
+        function addCustomFlashcard() {
+            const front = document.getElementById('new-fc-front').value.trim();
+            const back = document.getElementById('new-fc-back').value.trim();
+            if (!front || !back) return showToast('Enter both front and back text.');
+            customFlashcards.push({ front, back });
+            flashcards.push({ front, back });
+            localStorage.setItem('de_custom_flashcards', JSON.stringify(customFlashcards));
+            document.getElementById('new-fc-front').value = '';
+            document.getElementById('new-fc-back').value = '';
+            fcIndex = flashcards.length - 1; fcFlipped = false;
+            renderFlashcard(); showToast('Custom flashcard added!');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+            const t = document.getElementById(`view-${tabId}`);
+            if (t) t.classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-slate-600','dark:text-slate-300'); });
+            const ab = document.getElementById(`tab-${tabId}`);
+            if (ab) { ab.classList.add('tab-active'); ab.classList.remove('text-slate-600','dark:text-slate-300'); }
+            if (tabId === 'visualizer') setTimeout(drawSlopeField, 50);
+            if (window.MathJax?.typesetPromise && t) MathJax.typesetPromise([t]);
+        }
+
+        function toggleDarkMode() { document.documentElement.classList.toggle('dark'); }
+        function toggleScratchpad() { document.getElementById('scratchpad-drawer').classList.toggle('translate-x-full'); }
+        function saveScratchpad() { localStorage.setItem('de_scratchpad', document.getElementById('scratchpad-textarea').value); }
+
+        let toastT = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.remove('hidden');
+            clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2200);
+        }
+        function copyFormula(text) {
+            navigator.clipboard?.writeText(text).catch(()=>{});
+            showToast(`Copied: ${text}`);
+        }
+
+        let timerSec = 25*60, timerInt = null;
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (timerInt) { clearInterval(timerInt); timerInt = null; btn.textContent = 'Start'; return; }
+            btn.textContent = 'Pause';
+            timerInt = setInterval(() => {
+                if (timerSec > 0) {
+                    timerSec--;
+                    document.getElementById('timer-display').textContent = `${String(Math.floor(timerSec/60)).padStart(2,'0')}:${String(timerSec%60).padStart(2,'0')}`;
+                } else { clearInterval(timerInt); timerInt = null; btn.textContent = 'Start'; showToast('Focus session done!'); }
+            }, 1000);
+        }
+        function resetTimer() { clearInterval(timerInt); timerInt = null; timerSec = 25*60; document.getElementById('timer-display').textContent = '25:00'; document.getElementById('timer-btn').textContent = 'Start'; }
+
+        function evalODE(type, x, y) {
+            if (type === 'x_minus_y') return x - y;
+            if (type === 'logistic') return y * (1 - y);
+            if (type === 'circle') return Math.abs(y) < 0.05 ? 0 : -x / y;
+            return Math.cos(x);
+        }
+        function updateVisualizerParams() {
+            document.getElementById('val-x0').textContent = document.getElementById('slider-x0').value;
+            document.getElementById('val-y0').textContent = document.getElementById('slider-y0').value;
+            document.getElementById('val-h').textContent = document.getElementById('slider-h').value;
+            drawSlopeField();
+        }
+        function drawSlopeField() {
+            const canvas = document.getElementById('slope-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            canvas.width = rect.width; canvas.height = rect.height;
+            const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+            const isDark = document.documentElement.classList.contains('dark');
+            const toX = x => ((x + 5) / 10) * w, toY = y => h - ((y + 5) / 10) * h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+            ctx.beginPath(); ctx.moveTo(toX(-5),toY(0)); ctx.lineTo(toX(5),toY(0)); ctx.moveTo(toX(0),toY(-5)); ctx.lineTo(toX(0),toY(5)); ctx.stroke();
+            const ode = document.getElementById('ode-select').value;
+            ctx.strokeStyle = isDark ? '#6366f1' : '#818cf8';
+            for (let x = -4.5; x < 5; x += 0.5) for (let y = -4.5; y < 5; y += 0.5) {
+                const ang = Math.atan(evalODE(ode, x, y));
+                ctx.beginPath(); ctx.moveTo(toX(x-Math.cos(ang)*0.18), toY(y-Math.sin(ang)*0.18)); ctx.lineTo(toX(x+Math.cos(ang)*0.18), toY(y+Math.sin(ang)*0.18)); ctx.stroke();
+            }
+            const x0 = +document.getElementById('slider-x0').value, y0 = +document.getElementById('slider-y0').value, hs = +document.getElementById('slider-h').value;
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+            for (const dir of [1,-1]) {
+                let x = x0, y = y0; ctx.beginPath(); ctx.moveTo(toX(x), toY(y));
+                for (let i=0;i<60;i++) { const s=evalODE(ode,x,y); if(!isFinite(s)) break; x+=dir*hs; y+=dir*hs*s; ctx.lineTo(toX(x),toY(y)); }
+                ctx.stroke();
+            }
+            if (document.getElementById('toggle-rk4')?.checked) {
+                ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+                for (const dir of [1,-1]) {
+                    let x = x0, y = y0, st = dir*hs; ctx.beginPath(); ctx.moveTo(toX(x), toY(y));
+                    for (let i=0;i<60;i++) {
+                        const k1=evalODE(ode,x,y), k2=evalODE(ode,x+st/2,y+st/2*k1), k3=evalODE(ode,x+st/2,y+st/2*k2), k4=evalODE(ode,x+st,y+st*k3);
+                        const ny = y + (st/6)*(k1+2*k2+2*k3+k4); if(!isFinite(ny)) break; x+=st; y=ny; ctx.lineTo(toX(x),toY(y));
+                    }
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+            }
+        }
+        function solveCharacteristic() {
+            const a = +document.getElementById('char-a').value, b = +document.getElementById('char-b').value, c = +document.getElementById('char-c').value;
+            const res = document.getElementById('char-result');
+            if (!a) return showToast('a must not be 0.');
+            const d = b*b - 4*a*c;
+            if (d > 0) {
+                const r1 = ((-b+Math.sqrt(d))/(2*a)).toFixed(2), r2 = ((-b-Math.sqrt(d))/(2*a)).toFixed(2);
+                res.innerHTML = `<strong>Real & Distinct:</strong> $r_1=${r1}, r_2=${r2}$<br>$y_c = c_1 e^{${r1}x} + c_2 e^{${r2}x}$`;
+            } else if (d === 0) {
+                const r = (-b/(2*a)).toFixed(2);
+                res.innerHTML = `<strong>Repeated Root:</strong> $r=${r}$<br>$y_c = (c_1 + c_2 x)e^{${r}x}$`;
+            } else {
+                const al = (-b/(2*a)).toFixed(2), be = (Math.sqrt(-d)/(2*a)).toFixed(2);
+                res.innerHTML = `<strong>Complex Conjugate:</strong> $r=${al} \\pm ${be}i$<br>$y_c = e^{${al}x}(c_1\\cos(${be}x)+c_2\\sin(${be}x))$`;
+            }
+            res.classList.remove('hidden');
+            if (window.MathJax?.typesetPromise) MathJax.typesetPromise([res]);
+        }
+
+        let lastTutorAnswer = '', tutorImageBase64 = null, tutorImageMimeType = null;
+        let tutorHistory = JSON.parse(localStorage.getItem('de_tutor_history') || '[]');
+        function handleTutorImageSelect(e) {
+            const f = e.target.files?.[0]; if (!f || !f.type.startsWith('image/')) return;
+            const r = new FileReader();
+            r.onload = ev => { tutorImageMimeType = f.type; tutorImageBase64 = ev.target.result.split(',')[1]; document.getElementById('tutor-image-preview').src = ev.target.result; document.getElementById('tutor-image-preview-wrap').classList.remove('hidden'); };
+            r.readAsDataURL(f);
+        }
+        function clearTutorImage() { tutorImageBase64 = null; tutorImageMimeType = null; document.getElementById('tutor-image-input').value = ''; document.getElementById('tutor-image-preview-wrap').classList.add('hidden'); }
+        function copyTutorAnswer() { if (lastTutorAnswer) copyFormula(lastTutorAnswer); }
+        async function askTutor() {
+            const q = document.getElementById('tutor-input').value.trim();
+            if (!q && !tutorImageBase64) return showToast('Enter a question or upload a photo.');
+            document.getElementById('tutor-status').textContent = 'Connect your Gemini API proxy to enable live AI solving.';
+            showToast('API key required for standalone GitHub Pages.');
+        }
+        function renderTutorHistory() {
+            const w = document.getElementById('tutor-history-wrap'), l = document.getElementById('tutor-history-list');
+            if (!tutorHistory.length) return w.classList.add('hidden');
+            w.classList.remove('hidden');
+            l.innerHTML = tutorHistory.map((h,i)=>`<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">${h.question}</div>`).join('');
+        }
+        function clearTutorHistory() { tutorHistory = []; localStorage.removeItem('de_tutor_history'); renderTutorHistory(); }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProblems(); renderQuiz(); renderBooks(); renderFlashcard(); renderTutorHistory();
+            document.getElementById('scratchpad-textarea').value = localStorage.getItem('de_scratchpad') || '';
+        });
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('view-visualizer').classList.contains('hidden')) drawSlopeField();
+        });
+    </script>
+</body>
+</html>
